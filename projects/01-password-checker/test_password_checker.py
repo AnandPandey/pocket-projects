@@ -19,6 +19,17 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertEqual(len(tips), 5)
 
+    def test_one_repeated_character_scores_zero_and_says_why(self) -> None:
+        for password in ("aaaaaaaaaaaa", "11111111"):
+            with self.subTest(password=password):
+                score, tips = password_checker.check(password)
+                self.assertEqual(score, 0)
+                self.assertEqual(len(tips), 1)
+                self.assertIn("repeated character", tips[0])
+
+    def test_repeated_letters_among_other_characters_still_score_five(self) -> None:
+        self.assertEqual(password_checker.check("Aaaaaaaa1!aa"), (5, []))
+
     def test_each_rule_adds_one_point(self) -> None:
         self.assertEqual(password_checker.check("abcdefgh")[0], 1)       # 8 characters
         self.assertEqual(password_checker.check("abcdefghijkl")[0], 2)   # 12 characters

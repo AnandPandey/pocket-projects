@@ -25,6 +25,9 @@ def check(password: str) -> tuple[int, list[str]]:
     """Return (score from 0 to 5, a list of tips for making the password stronger)."""
     if password.lower() in COMMON_PASSWORDS:
         return 0, ["This is one of the most common passwords. Pick something else."]
+    # Length points would otherwise reward "aaaaaaaaaaaa".
+    if len(set(password)) == 1:
+        return 0, ["One repeated character is easy to guess. Use different characters."]
 
     score = 0
     tips: list[str] = []

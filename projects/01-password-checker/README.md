@@ -33,7 +33,8 @@ echo "Tr1cky-Horse-Battery" | python password_checker.py
 
 `check()` gives one point each for: 8 or more characters, 12 or more characters, mixed
 upper and lower case, a digit, and a symbol. A short list of very common passwords always
-scores 0, because length and symbols do not help if everyone already guesses it first.
+scores 0, because length and symbols do not help if everyone already guesses it first. A
+password that repeats one character, such as `aaaaaaaaaaaa`, also scores 0.
 
 This is a teaching toy. A real checker compares against millions of leaked passwords.
 
@@ -45,5 +46,4 @@ python -m unittest
 
 ## Exercises
 
-1. Add a rule that penalises a password made of one repeated character (`aaaaaaaaaaaa`).
-2. Load the common-password list from a text file instead of the set in the code.
+1. Load the common-password list from a text file instead of the set in the code.
