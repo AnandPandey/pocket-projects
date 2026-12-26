@@ -27,6 +27,8 @@ SKIP_DIRS = {".git", "__pycache__", ".venv", "venv"}
 ALLOWED_EXTRA_FILES = {"05-flashcards": {"deck.example.json"}}
 # Files a project creates when you run it (also in .gitignore), not source.
 RUNTIME_FILES = {"todo.json", "deck.json", "progress.json"}
+# Files macOS and Windows leave behind (also in .gitignore), not source.
+OS_FILES = {".DS_Store", "Thumbs.db"}
 
 
 def project_folders() -> list[Path]:
@@ -54,7 +56,7 @@ def check_projects() -> list[str]:
             problems.append(f"{name}: exactly one test file, found {len(tests)}")
         allowed = {"README.md"} | {p.name for p in programs + tests}
         allowed |= ALLOWED_EXTRA_FILES.get(folder.name, set())
-        files = {p.name for p in folder.iterdir() if p.is_file()} - RUNTIME_FILES
+        files = {p.name for p in folder.iterdir() if p.is_file()} - RUNTIME_FILES - OS_FILES
         for extra in sorted(files - allowed):
             problems.append(f"{name}: unexpected file {extra} (see CONTRIBUTING.md)")
         if tests:

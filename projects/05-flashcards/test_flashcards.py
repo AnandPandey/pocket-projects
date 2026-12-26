@@ -68,11 +68,35 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(set(progress["boxes"]), {"Capital of France?", "Capital of Japan?"})
 
     def test_stopping_early_keeps_answered_progress(self) -> None:
+        answers = iter(["Paris"])
+
         def ask(prompt):
-            raise EOFError
+            try:
+                return next(answers)
+            except StopIteration:
+                raise EOFError from None
+
         told = []
         progress = flashcards.run_session(DECK, {"session": 0, "boxes": {}}, ask, told.append)
         self.assertEqual(progress["session"], 1)
+        self.assertEqual(progress["boxes"],
+                         {"Capital of France?": 2, "Capital of Japan?": 1})
+        self.assertTrue(any("Stopped early" in line for line in told))
+
+    def test_ctrl_c_keeps_answered_progress(self) -> None:
+        answers = iter(["Paris"])
+
+        def ask(prompt):
+            try:
+                return next(answers)
+            except StopIteration:
+                raise KeyboardInterrupt from None
+
+        told = []
+        progress = flashcards.run_session(DECK, {"session": 0, "boxes": {}}, ask, told.append)
+        self.assertEqual(progress["session"], 1)
+        self.assertEqual(progress["boxes"],
+                         {"Capital of France?": 2, "Capital of Japan?": 1})
         self.assertTrue(any("Stopped early" in line for line in told))
 
 
@@ -150,6 +174,22 @@ class CommandLineTest(unittest.TestCase):
         saved = json.loads(self.progress.read_text(encoding="utf-8"))
         self.assertEqual(saved, {"session": 1, "boxes": {
             "Capital of France?": 2, "Capital of Japan?": 2}})
+
+    def test_ctrl_c_saves_progress_file(self) -> None:
+        answers = iter(["Paris"])
+
+        def ask(prompt):
+            try:
+                return next(answers)
+            except StopIteration:
+                raise KeyboardInterrupt from None
+
+        code = flashcards.main(
+            ["--deck", str(self.deck), "--progress", str(self.progress)], ask, lambda line: None)
+        self.assertEqual(code, 0)
+        saved = json.loads(self.progress.read_text(encoding="utf-8"))
+        self.assertEqual(saved, {"session": 1, "boxes": {
+            "Capital of France?": 2, "Capital of Japan?": 1}})
 
     def test_a_missing_deck_exits_2_and_writes_nothing(self) -> None:
         code, err = self.run_cli([], deck=Path(self.tmp.name) / "nope.json")

@@ -100,7 +100,7 @@ def run_session(deck: list[dict], progress: dict,
         tell(f"Q: {card['question']}")
         try:
             given = ask("Your answer: ")
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):
             tell("Stopped early. Progress for answered cards is saved.")
             break
         asked += 1
