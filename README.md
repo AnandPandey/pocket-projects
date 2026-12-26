@@ -13,6 +13,7 @@ two exercises. Pick one, read the code, break it, fix it, extend it.
 | 02 | [To-do list](projects/02-todo-cli/) | `argparse` sub-commands, JSON files, exit codes |
 | 03 | [Expense splitter](projects/03-expense-splitter/) | `Decimal`, integer money, a greedy algorithm |
 | 04 | [Word frequency](projects/04-word-frequency/) | regular expressions, `Counter`, files and stdin |
+| 05 | [Flashcards](projects/05-flashcards/) | the Leitner system, JSON state, injected input and output |
 
 ## Try one
 

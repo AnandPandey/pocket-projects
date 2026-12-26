@@ -3,7 +3,8 @@
 
     python scripts/check.py
 
-1. Every project folder has a README.md, a program and a test file, and its tests pass.
+1. Every project folder has exactly a README.md, a program and a test file (plus any
+   example data file listed in ALLOWED_EXTRA_FILES), and its tests pass.
 2. Every Python line is 100 characters or less.
 3. Every translated file mirrors an English file, in a folder named with a language code.
 """
@@ -21,6 +22,11 @@ TRANSLATIONS = ROOT / "translations"
 MAX_LINE = 100
 LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}(-[A-Z]{2})?$")
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv"}
+# A project may ship one small example data file, named here. Anything else
+# in a project folder is a problem, so folders stay exactly as documented.
+ALLOWED_EXTRA_FILES = {"05-flashcards": {"deck.example.json"}}
+# Files a project creates when you run it (also in .gitignore), not source.
+RUNTIME_FILES = {"todo.json", "deck.json", "progress.json"}
 
 
 def project_folders() -> list[Path]:
@@ -40,8 +46,17 @@ def check_projects() -> list[str]:
             problems.append(f"{name}: README.md is missing")
         if not programs:
             problems.append(f"{name}: no program (a .py file that is not a test)")
+        if len(programs) > 1:
+            problems.append(f"{name}: exactly one program file, found {len(programs)}")
         if not tests:
             problems.append(f"{name}: no test file (test_*.py)")
+        if len(tests) > 1:
+            problems.append(f"{name}: exactly one test file, found {len(tests)}")
+        allowed = {"README.md"} | {p.name for p in programs + tests}
+        allowed |= ALLOWED_EXTRA_FILES.get(folder.name, set())
+        files = {p.name for p in folder.iterdir() if p.is_file()} - RUNTIME_FILES
+        for extra in sorted(files - allowed):
+            problems.append(f"{name}: unexpected file {extra} (see CONTRIBUTING.md)")
         if tests:
             result = subprocess.run(
                 [sys.executable, "-m", "unittest"], cwd=folder,

@@ -50,7 +50,11 @@ projects/NN-short-name/
 ```
 
 Use the next free number. Add the project to the table in the main `README.md`. Run
-`python scripts/check.py`: it fails if a project is missing one of these files.
+`python scripts/check.py`: it fails if a project is missing one of these files, or has
+any other file. The one exception is a small example data file that the issue asks for,
+such as `deck.example.json` in `05-flashcards`: name it in `ALLOWED_EXTRA_FILES` in
+`scripts/check.py`, for that project only. Files a project creates when you run it
+(`todo.json`, `deck.json`, `progress.json`) are not source and are ignored.
 
 ## Translations
 
