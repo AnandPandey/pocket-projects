@@ -55,6 +55,16 @@ class SettleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             es.settle({})
 
+    def test_shares_split_uneven_total_and_add_up(self) -> None:
+        paid = {"Asha": 120050, "Ravi": 30000, "Mira": 0}
+        result = es.shares(paid)
+        self.assertEqual(result, {"Asha": 50017, "Mira": 50017, "Ravi": 50016})
+        self.assertEqual(sum(result.values()), sum(paid.values()))
+
+    def test_shares_no_people_is_an_error(self) -> None:
+        with self.assertRaises(ValueError):
+            es.shares({})
+
 
 class ParseTest(unittest.TestCase):
     def test_parses_name_and_amount(self) -> None:
@@ -90,6 +100,38 @@ class MainTest(unittest.TestCase):
         code, out, err = self.run_main("Asha:x")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("is not an amount", err)
+
+    def test_summary_prints_aligned_shares_and_total_for_uneven_split(self) -> None:
+        code, out, _ = self.run_main("--summary", "Asha:1200.50", "Ravi:300", "Mira:0")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out.splitlines(),
+            [
+                "Asha  paid 1200.50  share 500.17",
+                "Mira  paid    0.00  share 500.17",
+                "Ravi  paid  300.00  share 500.16",
+                "Total      1500.50",
+                "Mira pays Asha 500.17",
+                "Ravi pays Asha 200.16",
+            ],
+        )
+
+    def test_name_containing_summary_is_treated_as_a_name(self) -> None:
+        code, out, _ = self.run_main("--summary:10", "Asha:0")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["Asha pays --summary 5.00"])
+
+        code2, out2, _ = self.run_main("--summary", "--summary:10", "Asha:0")
+        self.assertEqual(code2, 0)
+        self.assertEqual(
+            out2.splitlines(),
+            [
+                "--summary  paid 10.00  share 5.00",
+                "Asha       paid  0.00  share 5.00",
+                "Total           10.00",
+                "Asha pays --summary 5.00",
+            ],
+        )
 
 
 if __name__ == "__main__":

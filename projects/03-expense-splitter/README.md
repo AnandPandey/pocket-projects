@@ -21,6 +21,22 @@ Ravi pays Asha 200.16
 
 Each argument is `NAME:AMOUNT`, the amount that person paid. Everyone owes an equal share.
 
+Pass `--summary` before the `NAME:AMOUNT` arguments to print what each person paid, their
+share, and the total before the payments:
+
+```bash
+python expense_splitter.py --summary Asha:1200.50 Ravi:300 Mira:0
+```
+
+```text
+Asha  paid 1200.50  share 500.17
+Mira  paid    0.00  share 500.17
+Ravi  paid  300.00  share 500.16
+Total      1500.50
+Mira pays Asha 500.17
+Ravi pays Asha 200.16
+```
+
 ## How it works
 
 1. `to_cents` turns every amount into a whole number of cents and rejects anything that is
