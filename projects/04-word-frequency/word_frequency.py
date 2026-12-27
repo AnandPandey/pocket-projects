@@ -11,7 +11,6 @@ Words are compared in lower case. With no file name the text is read from standa
 from __future__ import annotations
 
 import argparse
-import codecs
 import re
 import sys
 from collections import Counter
@@ -69,12 +68,6 @@ def main(argv: list[str] | None = None) -> int:
                         help="text encoding of FILE (default: utf-8)")
     args = parser.parse_args(argv)
 
-    try:
-        codecs.lookup(args.encoding)
-    except LookupError:
-        print(f"error: unknown encoding {args.encoding!r}", file=sys.stderr)
-        return 2
-
     ignored: set[str] = set()
     if args.ignore:
         try:
@@ -94,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         except UnicodeDecodeError:
             print(f"error: cannot read {args.file}: not valid {args.encoding} text",
                   file=sys.stderr)
+            return 2
+        except LookupError:
+            print(f"error: unknown encoding {args.encoding!r}", file=sys.stderr)
             return 2
     else:
         text = sys.stdin.read()

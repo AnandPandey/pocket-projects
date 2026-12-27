@@ -98,10 +98,12 @@ class MainTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "notes.txt"
             path.write_text("hello", encoding="utf-8")
-            code, out, err = self.run_main(str(path), "--encoding", "nonsense")
-        self.assertEqual((code, out), (2, ""))
-        self.assertIn("unknown encoding", err)
-        self.assertEqual(len(err.splitlines()), 1)
+            for name in ("nonsense", "rot13"):
+                with self.subTest(encoding=name):
+                    code, out, err = self.run_main(str(path), "--encoding", name)
+                    self.assertEqual((code, out), (2, ""))
+                    self.assertIn("unknown encoding", err)
+                    self.assertEqual(len(err.splitlines()), 1)
 
     def test_encoding_option_does_not_affect_stdin(self) -> None:
         code, out, _ = self.run_main("--encoding", "ascii", stdin="café café")
