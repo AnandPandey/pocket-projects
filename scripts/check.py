@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Run every check that CI runs. Standard library only.
 
@@ -145,6 +144,51 @@ def markdown_files() -> list[Path]:
     )
 
 
+def strip_inline_code(line: str) -> str:
+    chars = list(line)
+    i = 0
+    n = len(line)
+
+    while i < n:
+        if line[i] == "`":
+            start = i
+            j = i
+
+            while j < n and line[j] == "`":
+                j += 1
+
+            delim_len = j - i
+            k = j
+            closed = False
+
+            while k < n:
+                if line[k] == "`":
+                    m = k
+
+                    while m < n and line[m] == "`":
+                        m += 1
+
+                    if m - k == delim_len:
+                        closed = True
+                        break
+
+                    k = m
+                else:
+                    k += 1
+
+            if closed:
+                for idx in range(start, m):
+                    chars[idx] = " "
+
+                i = m
+            else:
+                i = j
+        else:
+            i += 1
+
+    return "".join(chars)
+
+
 def check_links_in_file(path: Path) -> list[str]:
     problems: list[str] = []
 
@@ -176,7 +220,7 @@ def check_links_in_file(path: Path) -> list[str]:
 
             continue
 
-        for match in MARKDOWN_LINK.finditer(line):
+        for match in MARKDOWN_LINK.finditer(strip_inline_code(line)):
             original_target = match.group(1)
 
             if original_target.startswith(IGNORED_LINKS):

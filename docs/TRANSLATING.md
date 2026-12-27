@@ -27,7 +27,7 @@ relative Markdown link points to an existing file or directory.
 - **Keep the structure:** the same headings in the same order, so the two versions can be
   compared side by side.
 - Start the file with one line that links back to the English original, for example
-  `> Translation of [the English version](../README.md).` Adjust the number of `../` to
+  `> Translation of [the English version](../../README.md).` Adjust the number of `../` to
   your folder depth.
 
 ## Quality

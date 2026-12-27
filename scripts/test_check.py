@@ -105,5 +105,38 @@ class CheckLinksTests(unittest.TestCase):
             self.assertIn("link to '../missing.md' does not exist", problems[0])
 
 
+    def test_broken_link_inside_single_backtick_inline_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(tmp, "page.md", "Text `[broken](missing.md)` here.\n")
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_broken_link_inside_longer_backtick_inline_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(tmp, "page.md", "Text ``[broken](missing.md)`` here.\n")
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_valid_link_outside_inline_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _write_md(tmp, "target.md", "target\n")
+            page = _write_md(tmp, "page.md", "[text](target.md)\n")
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_broken_link_outside_inline_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(tmp, "page.md", "[text](missing.md)\n")
+            problems = check_links_in_file(page)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("link to 'missing.md' does not exist", problems[0])
+
+    def test_inline_code_and_ordinary_link_same_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(
+                tmp, "page.md", "`[ignored](missing.md)` and [broken](other.md)\n"
+            )
+            problems = check_links_in_file(page)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("link to 'other.md' does not exist", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()
