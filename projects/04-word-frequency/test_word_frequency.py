@@ -78,6 +78,35 @@ class MainTest(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("cannot read", err)
 
+    def test_non_utf8_file_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "latin.txt"
+            path.write_bytes(b"caf\xe9 caf\xe9")
+            code, out, err = self.run_main(str(path))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn(path.name, err)
+        self.assertEqual(len(err.splitlines()), 1)
+
+    def test_encoding_option_reads_latin1_file(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "latin.txt"
+            path.write_bytes(b"caf\xe9 caf\xe9")
+            code, out, err = self.run_main(str(path), "--encoding", "latin-1")
+        self.assertEqual((code, out.strip(), err), (0, "café  2", ""))
+
+    def test_unknown_encoding_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "notes.txt"
+            path.write_text("hello", encoding="utf-8")
+            code, out, err = self.run_main(str(path), "--encoding", "nonsense")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("unknown encoding", err)
+        self.assertEqual(len(err.splitlines()), 1)
+
+    def test_encoding_option_does_not_affect_stdin(self) -> None:
+        code, out, _ = self.run_main("--encoding", "ascii", stdin="café café")
+        self.assertEqual((code, out.strip()), (0, "café  2"))
+
     def run_with_ignore_file(self, content: bytes, text: str) -> tuple[int, str, str]:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "stop.txt"

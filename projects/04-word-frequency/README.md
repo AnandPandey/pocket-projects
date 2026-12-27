@@ -36,6 +36,14 @@ cat  1
 hat  1
 ```
 
+If a file uses another encoding instead of UTF-8 (for example Latin-1), pass `--encoding`:
+
+```bash
+python word_frequency.py latin.txt --encoding latin-1
+```
+
+`--encoding` applies only when reading a file (default: `utf-8`); standard input is not affected.
+
 Hindi words without a vowel sign (matra), such as `और`, can be ignored. Words with one, such as
 `का`, cannot be ignored yet: see the known limitation below.
 

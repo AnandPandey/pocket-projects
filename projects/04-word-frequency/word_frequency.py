@@ -11,6 +11,7 @@ Words are compared in lower case. With no file name the text is read from standa
 from __future__ import annotations
 
 import argparse
+import codecs
 import re
 import sys
 from collections import Counter
@@ -64,7 +65,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="ignore words shorter than this")
     parser.add_argument("--ignore", metavar="FILE",
                         help="skip the words listed in this file, one per line")
+    parser.add_argument("--encoding", metavar="NAME", default="utf-8",
+                        help="text encoding of FILE (default: utf-8)")
     args = parser.parse_args(argv)
+
+    try:
+        codecs.lookup(args.encoding)
+    except LookupError:
+        print(f"error: unknown encoding {args.encoding!r}", file=sys.stderr)
+        return 2
 
     ignored: set[str] = set()
     if args.ignore:
@@ -77,10 +86,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.file:
         try:
-            with open(args.file, encoding="utf-8") as handle:
+            with open(args.file, encoding=args.encoding) as handle:
                 text = handle.read()
         except OSError as error:
             print(f"error: cannot read {args.file}: {error.strerror}", file=sys.stderr)
+            return 2
+        except UnicodeDecodeError:
+            print(f"error: cannot read {args.file}: not valid {args.encoding} text",
+                  file=sys.stderr)
             return 2
     else:
         text = sys.stdin.read()
