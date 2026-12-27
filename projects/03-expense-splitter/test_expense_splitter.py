@@ -18,6 +18,11 @@ class ToCentsTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     es.to_cents(text)
 
+    def test_negative_amount_message_says_zero_is_allowed(self) -> None:
+        with self.assertRaises(ValueError) as caught:
+            es.to_cents("-5")
+        self.assertEqual(str(caught.exception), "'-5' must be 0 or more, with at most 2 decimals")
+
 
 class SettleTest(unittest.TestCase):
     def test_two_people_one_payer(self) -> None:

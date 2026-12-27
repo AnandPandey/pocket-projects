@@ -20,7 +20,7 @@ def to_cents(amount: str) -> int:
         raise ValueError(f"{amount!r} is not an amount") from None
     cents = value * 100
     if not value.is_finite() or value < 0 or cents != cents.to_integral_value():
-        raise ValueError(f"{amount!r} must be a positive amount with at most 2 decimals")
+        raise ValueError(f"{amount!r} must be 0 or more, with at most 2 decimals")
     return int(cents)
 
 
