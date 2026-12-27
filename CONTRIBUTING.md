@@ -4,7 +4,7 @@ Thank you for helping. You need Git and Python 3.10 or newer. There is nothing t
 
 ## Your first pull request
 
-1. Pick an [open issue](../../issues) (start with `good first issue`).
+1. Pick an [open issue](https://github.com/AnandPandey/pocket-projects/issues) (start with `good first issue`).
 2. Comment that you want to work on it, and **wait until it is assigned to you**. Ask about
    anything that is unclear before you start.
 3. Fork the repository, then clone your fork and make a branch:

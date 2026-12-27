@@ -16,7 +16,8 @@ file. For example, for Hindi (`hi`):
 Use the two-letter code from [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)
 (`hi`, `es`, `bn`, `fr`). Add a region only if you need one (`pt-BR`). `python scripts/check.py`
 fails if a translated file has no English original at the mirrored path, or if the language
-folder is named in another way.
+folder is named in another way. Running `python scripts/check.py` also checks that every
+relative Markdown link points to an existing file or directory.
 
 ## What to translate
 
@@ -26,7 +27,7 @@ folder is named in another way.
 - **Keep the structure:** the same headings in the same order, so the two versions can be
   compared side by side.
 - Start the file with one line that links back to the English original, for example
-  `> Translation of [the English version](../../README.md).` Adjust the number of `../` to
+  `> Translation of [the English version](../README.md).` Adjust the number of `../` to
   your folder depth.
 
 ## Quality
