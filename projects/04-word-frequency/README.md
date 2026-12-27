@@ -23,6 +23,22 @@ cat  1
 hat  1
 ```
 
+To skip common words (called stop words), list them in a file, one per line, and pass it with
+`--ignore`. Upper and lower case do not matter, and blank lines are skipped. If `stop.txt`
+contains `the` and `and`:
+
+```bash
+echo "the cat and the hat" | python word_frequency.py --ignore stop.txt
+```
+
+```text
+cat  1
+hat  1
+```
+
+Hindi words without a vowel sign (matra), such as `और`, can be ignored. Words with one, such as
+`का`, cannot be ignored yet: see the known limitation below.
+
 ## How it works
 
 `WORD` finds runs of letters, with apostrophes allowed inside a word (`don't`). Everything
@@ -49,5 +65,4 @@ python -m unittest
 
 ## Exercises
 
-1. Add `--ignore FILE` to skip the words listed in a file (stop words such as "the").
-2. Print a simple bar of `#` characters next to each count.
+1. Print a simple bar of `#` characters next to each count.

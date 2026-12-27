@@ -24,6 +24,10 @@ class CountWordsTest(unittest.TestCase):
     def test_min_length_drops_short_words(self) -> None:
         self.assertEqual(wf.count_words("a an the word", min_length=3), {"the": 1, "word": 1})
 
+    def test_ignored_words_are_not_counted(self) -> None:
+        self.assertEqual(wf.count_words("The cat and the hat", ignored={"the", "and"}),
+                         {"cat": 1, "hat": 1})
+
     def test_accented_letters_are_kept(self) -> None:
         self.assertEqual(wf.count_words("Café café NAÏVE"), {"café": 2, "naïve": 1})
 
@@ -73,6 +77,37 @@ class MainTest(unittest.TestCase):
         code, out, err = self.run_main("no-such-file.txt")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("cannot read", err)
+
+    def run_with_ignore_file(self, content: bytes, text: str) -> tuple[int, str, str]:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "stop.txt"
+            path.write_bytes(content)
+            return self.run_main("--ignore", str(path), stdin=text)
+
+    def test_ignore_file_skips_words_in_any_case(self) -> None:
+        result = self.run_with_ignore_file(b"THE\nand\n", "The cat AND the hat")
+        self.assertEqual(result, (0, "cat  1\nhat  1\n", ""))
+
+    def test_ignore_file_may_have_blank_lines_and_spaces(self) -> None:
+        result = self.run_with_ignore_file(b"\n  the \r\n   \n\tand\n\n", "the cat and the hat")
+        self.assertEqual(result, (0, "cat  1\nhat  1\n", ""))
+
+    def test_ignore_file_is_read_as_utf8(self) -> None:
+        text = "और घर été cat"
+        for encoding in ("utf-8", "utf-8-sig"):
+            with self.subTest(encoding=encoding):
+                result = self.run_with_ignore_file("और\nÉTÉ\n".encode(encoding), text)
+                self.assertEqual(result, (0, "cat  1\nघर   1\n", ""))
+
+    def test_missing_ignore_file_is_an_error(self) -> None:
+        code, out, err = self.run_main("--ignore", "no-such-file.txt", stdin="the cat")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("error: cannot read no-such-file.txt", err)
+
+    def test_ignore_file_that_is_not_utf8_is_an_error(self) -> None:
+        code, out, err = self.run_with_ignore_file(b"\xff\xfet\x00", "the cat")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("not UTF-8 text", err)
 
     def test_non_positive_numbers_are_rejected(self) -> None:
         for option in ("--top", "--min-length"):

@@ -2,6 +2,7 @@
 
     python word_frequency.py notes.txt
     python word_frequency.py notes.txt --top 5 --min-length 4
+    python word_frequency.py notes.txt --ignore stop.txt
     echo "the cat and the hat" | python word_frequency.py
 
 Words are compared in lower case. With no file name the text is read from standard input.
@@ -13,16 +14,26 @@ import argparse
 import re
 import sys
 from collections import Counter
-from typing import Iterable
+from typing import Collection, Iterable
 
 # A word is a run of letters, optionally joined by apostrophes ("don't").
 WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
 
 
-def count_words(text: str, min_length: int = 1) -> Counter:
-    """Count the words of `text`, ignoring case and words shorter than `min_length`."""
+def count_words(text: str, min_length: int = 1, ignored: Collection[str] = ()) -> Counter:
+    """Count the words of `text` in lower case.
+
+    Words shorter than `min_length` and the lower-case words in `ignored` are skipped.
+    """
     words = (word.lower() for word in WORD.findall(text))
-    return Counter(word for word in words if len(word) >= min_length)
+    return Counter(word for word in words if len(word) >= min_length and word not in ignored)
+
+
+def read_ignore_file(path: str) -> set[str]:
+    """Read the words to skip, one per line, in lower case."""
+    # "utf-8-sig" is UTF-8 that also accepts the invisible mark some Windows editors put first.
+    with open(path, encoding="utf-8-sig") as handle:
+        return {line.strip().lower() for line in handle if line.strip()}
 
 
 def top(counts: Counter, number: int) -> list[tuple[str, int]]:
@@ -51,7 +62,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top", type=positive_int, default=10, help="how many words to show")
     parser.add_argument("--min-length", type=positive_int, default=1,
                         help="ignore words shorter than this")
+    parser.add_argument("--ignore", metavar="FILE",
+                        help="skip the words listed in this file, one per line")
     args = parser.parse_args(argv)
+
+    ignored: set[str] = set()
+    if args.ignore:
+        try:
+            ignored = read_ignore_file(args.ignore)
+        except (OSError, UnicodeDecodeError) as error:
+            reason = error.strerror if isinstance(error, OSError) else "not UTF-8 text"
+            print(f"error: cannot read {args.ignore}: {reason}", file=sys.stderr)
+            return 2
 
     if args.file:
         try:
@@ -62,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     else:
         text = sys.stdin.read()
-    print(format_table(top(count_words(text, args.min_length), args.top)))
+    print(format_table(top(count_words(text, args.min_length, ignored), args.top)))
     return 0
 
 
