@@ -69,20 +69,24 @@ def remove(items: list[dict], number: int) -> None:
     del items[number - 1]
 
 
-def format_items(items: list[dict]) -> str:
+def format_items(items: list[dict], *, open_only: bool = False) -> str:
     if not items:
         return "Nothing to do."
-    return "\n".join(
+    # Number the full list first so done and remove still target the displayed items.
+    lines = [
         f"{number}. [{'x' if item['done'] else ' '}] {item['text']}"
         for number, item in enumerate(items, 1)
-    )
+        if not open_only or not item["done"]
+    ]
+    return "\n".join(lines) if lines else "Nothing left to do."
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="A to-do list in a JSON file.")
     parser.add_argument("--file", default=DEFAULT_FILE, help="where the list is saved")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="show every item")
+    listing = commands.add_parser("list", help="show items")
+    listing.add_argument("--open", dest="open_only", action="store_true", help="hide done items")
     commands.add_parser("add", help="add an item").add_argument("text")
     commands.add_parser("done", help="mark an item as done").add_argument("number", type=int)
     commands.add_parser("remove", help="delete an item").add_argument("number", type=int)
@@ -105,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.command != "list":
         save(path, items)
-    print(format_items(items))
+    print(format_items(items, open_only=args.command == "list" and args.open_only))
     return 0
 
 

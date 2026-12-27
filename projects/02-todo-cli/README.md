@@ -22,6 +22,19 @@ python todo_cli.py list
 2. [ ] call Asha
 ```
 
+To hide completed items, run:
+
+```bash
+python todo_cli.py list --open
+```
+
+```text
+2. [ ] call Asha
+```
+
+The numbers stay the same, so `done 2` still marks "call Asha" as done.
+If all items are done, `list --open` prints `Nothing left to do.`
+
 The list is saved in `todo.json` in the current folder. Use `--file` for another file:
 
 ```bash
@@ -30,7 +43,7 @@ python todo_cli.py --file work.json add "send report"
 
 ## How it works
 
-Every command loads the file, changes the list in memory, saves it, and prints the result.
+The `list` command only reads the file. Other commands save their changes before printing the list.
 Items are numbered from 1 in the output, and the same number is what you pass to `done` and
 `remove`. A bad number prints an error and exits with code 2 without changing the file.
 
@@ -43,4 +56,3 @@ python -m unittest
 ## Exercises
 
 1. Add an `edit NUMBER "new text"` command.
-2. Add `list --open` to show only items that are not done.

@@ -63,6 +63,28 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "1. [x] buy milk\n2. [ ] call Asha")
 
+    def test_list_open_keeps_original_numbers_without_changing_the_list(self) -> None:
+        for text in ("buy milk", "call Asha", "pay rent", "send report"):
+            self.run_cli("add", text)
+        self.run_cli("done", "1")
+        self.run_cli("done", "3")
+        before = self.file.read_bytes()
+
+        expected = "2. [ ] call Asha\n4. [ ] send report\n"
+        self.assertEqual(self.run_cli("list", "--open"), (0, expected, ""))
+        self.assertEqual(self.file.read_bytes(), before)
+        full = "1. [x] buy milk\n2. [ ] call Asha\n3. [x] pay rent\n4. [ ] send report\n"
+        self.assertEqual(self.run_cli("list"), (0, full, ""))
+
+    def test_list_open_when_everything_is_done(self) -> None:
+        self.run_cli("add", "buy milk")
+        self.run_cli("done", "1")
+        self.assertEqual(self.run_cli("list", "--open"), (0, "Nothing left to do.\n", ""))
+
+    def test_list_open_without_a_file(self) -> None:
+        self.assertEqual(self.run_cli("list", "--open"), (0, "Nothing to do.\n", ""))
+        self.assertFalse(self.file.exists())
+
     def test_non_ascii_text_is_stored_as_written(self) -> None:
         self.run_cli("add", "दूध लाना")
         self.assertIn("दूध लाना", self.file.read_text(encoding="utf-8"))
