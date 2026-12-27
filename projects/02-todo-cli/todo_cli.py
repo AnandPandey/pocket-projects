@@ -18,11 +18,28 @@ from pathlib import Path
 DEFAULT_FILE = "todo.json"
 
 
+def is_valid(items: object) -> bool:
+    """Check for a list of objects with a text "text" and a true/false "done"."""
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and isinstance(item.get("text"), str)
+        and isinstance(item.get("done"), bool)
+        for item in items
+    )
+
+
 def load(path: Path) -> list[dict]:
-    """Read the saved items. A missing file is an empty list."""
+    """Read the saved items. A missing file is an empty list, a damaged one a ValueError."""
     if not path.exists():
         return []
-    return json.loads(path.read_text(encoding="utf-8"))
+    message = f"{path} is not a valid to-do list"
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as error:  # invalid JSON, or bytes that are not UTF-8 text
+        raise ValueError(message) from error
+    if not is_valid(items):
+        raise ValueError(message)
+    return items
 
 
 def save(path: Path, items: list[dict]) -> None:
@@ -75,8 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     path = Path(args.file)
-    items = load(path)
     try:
+        items = load(path)
         if args.command == "add":
             add(items, args.text)
         elif args.command == "done":

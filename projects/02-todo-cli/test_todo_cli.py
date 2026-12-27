@@ -81,6 +81,33 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual((code, out.strip()), (0, "Nothing to do."))
         self.assertFalse(self.file.exists())
 
+    def check_damaged_file(self, content: bytes) -> None:
+        """Every command must report the damaged file and leave it as it was."""
+        for args in (["list"], ["add", "x"], ["done", "1"], ["remove", "1"]):
+            with self.subTest(content=content, args=args):
+                self.file.write_bytes(content)
+                code, out, err = self.run_cli(*args)
+                self.assertEqual((code, out), (2, ""))
+                self.assertEqual(err, f"error: {self.file} is not a valid to-do list\n")
+                self.assertEqual(self.file.read_bytes(), content)
+
+    def test_invalid_json_is_an_error_and_changes_nothing(self) -> None:
+        for content in (b"{oops", b"", b"\xff\xfe"):
+            self.check_damaged_file(content)
+
+    def test_wrong_shape_is_an_error_and_changes_nothing(self) -> None:
+        for content in (
+            b'{"a": 1}',
+            b"null",
+            b'["buy milk"]',
+            b'[{"text": "a"}]',
+            b'[{"done": false}]',
+            b'[{"text": 1, "done": false}]',
+            b'[{"text": "a", "done": "no"}]',
+            b'[{"text": "a", "done": false}, 5]',
+        ):
+            self.check_damaged_file(content)
+
 
 if __name__ == "__main__":
     unittest.main()
