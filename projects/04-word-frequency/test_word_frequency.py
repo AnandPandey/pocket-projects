@@ -87,6 +87,15 @@ class MainTest(unittest.TestCase):
         self.assertIn(path.name, err)
         self.assertEqual(len(err.splitlines()), 1)
 
+    def test_utf16_without_bom_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "no_bom.txt"
+            path.write_bytes(b"A\x00B\x00")
+            code, out, err = self.run_main(str(path), "--encoding", "utf-16")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn(path.name, err)
+        self.assertEqual(len(err.splitlines()), 1)
+
     def test_encoding_option_reads_latin1_file(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "latin.txt"

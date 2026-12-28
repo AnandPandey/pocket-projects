@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as error:
             print(f"error: cannot read {args.file}: {error.strerror}", file=sys.stderr)
             return 2
-        except UnicodeDecodeError:
+        except UnicodeError:
             print(f"error: cannot read {args.file}: not valid {args.encoding} text",
                   file=sys.stderr)
             return 2
