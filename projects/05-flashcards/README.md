@@ -54,6 +54,20 @@ python flashcards.py --deck deck.json
 A deck is a JSON list of `{"question": "...", "answer": "..."}`. Use `--progress` to
 keep progress for a deck in another file.
 
+To see how many cards are in each box without starting a session, pass `--boxes`:
+
+```bash
+python flashcards.py --boxes
+```
+
+```text
+Box 1: 2 cards
+Box 2: 6 cards
+Box 3: 0 cards
+Box 4: 0 cards
+Box 5: 0 cards
+```
+
 ## How it works
 
 Every run is one session, and the session number is kept in the progress file, so no
@@ -74,7 +88,7 @@ python -m unittest
 
 ## Exercises
 
-1. Add a `--boxes` command that prints how many cards are in each box, without starting
-   a session or changing the session number.
+1. Add a `--reset` option that deletes saved progress for the deck (or resets every card
+   back to box 1 and session 0) after asking for confirmation.
 2. Shuffle the due cards before asking, with a seed taken from the session number so a
    session still behaves the same way every time it is tested.

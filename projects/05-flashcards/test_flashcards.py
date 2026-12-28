@@ -204,6 +204,72 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("not valid JSON", err)
         self.assertEqual(self.progress.read_text(encoding="utf-8"), "not json")
 
+    def test_boxes_shows_all_five_boxes_and_singular_plural(self) -> None:
+        progress = {
+            "session": 3,
+            "boxes": {"Capital of France?": 2, "Removed question?": 5},
+        }
+        self.progress.write_text(json.dumps(progress), encoding="utf-8")
+        told = []
+
+        def fail_ask(prompt: str) -> str:
+            raise AssertionError("ask() should not be called for --boxes")
+
+        code = flashcards.main(
+            ["--deck", str(self.deck), "--progress", str(self.progress), "--boxes"],
+            fail_ask,
+            told.append,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(told, [
+            "Box 1: 1 card",
+            "Box 2: 1 card",
+            "Box 3: 0 cards",
+            "Box 4: 0 cards",
+            "Box 5: 0 cards",
+        ])
+        self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8")), progress)
+
+    def test_boxes_with_no_progress_file_counts_all_in_box_1_and_writes_nothing(self) -> None:
+        told = []
+        code = flashcards.main(
+            ["--deck", str(self.deck), "--progress", str(self.progress), "--boxes"],
+            lambda _: self.fail("ask() should not be called"),
+            told.append,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(told, [
+            "Box 1: 2 cards",
+            "Box 2: 0 cards",
+            "Box 3: 0 cards",
+            "Box 4: 0 cards",
+            "Box 5: 0 cards",
+        ])
+        self.assertFalse(self.progress.exists())
+
+    def test_boxes_exits_2_on_missing_deck_or_corrupt_progress(self) -> None:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = flashcards.main(
+                ["--deck", str(Path(self.tmp.name) / "nope.json"),
+                 "--progress", str(self.progress), "--boxes"],
+                lambda _: "",
+                lambda _: None,
+            )
+        self.assertEqual(code, 2)
+        self.assertIn("deck file not found", err.getvalue())
+
+        self.progress.write_text("not json", encoding="utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = flashcards.main(
+                ["--deck", str(self.deck), "--progress", str(self.progress), "--boxes"],
+                lambda _: "",
+                lambda _: None,
+            )
+        self.assertEqual(code, 2)
+        self.assertIn("not valid JSON", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

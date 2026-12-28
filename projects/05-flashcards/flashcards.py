@@ -116,17 +116,36 @@ def run_session(deck: list[dict], progress: dict,
     return {"session": session, "boxes": boxes}
 
 
+def box_counts(deck: list[dict], boxes: dict[str, int]) -> list[int]:
+    """Count deck cards in boxes 1..MAX_BOX. Unsaved cards start in box 1."""
+    counts = [0] * MAX_BOX
+    for card in deck:
+        counts[boxes.get(card["question"], 1) - 1] += 1
+    return counts
+
+
+def show_boxes(deck: list[dict], boxes: dict[str, int], tell: Callable[[str], None]) -> None:
+    """Print how many cards of the deck sit in each Leitner box."""
+    for box, count in enumerate(box_counts(deck, boxes), start=1):
+        word = "card" if count == 1 else "cards"
+        tell(f"Box {box}: {count} {word}")
+
+
 def main(argv: list[str] | None = None,
          ask: Callable[[str], str] = input,
          tell: Callable[[str], None] = print) -> int:
     parser = argparse.ArgumentParser(description="Leitner flashcards in the terminal.")
     parser.add_argument("--deck", default="deck.example.json", help="deck JSON file")
     parser.add_argument("--progress", default="progress.json", help="progress JSON file")
+    parser.add_argument("--boxes", action="store_true", help="show card counts per box and exit")
     args = parser.parse_args(argv)
     try:
         deck = load_deck(Path(args.deck))
         progress = load_progress(Path(args.progress))
-        save_progress(Path(args.progress), run_session(deck, progress, ask, tell))
+        if args.boxes:
+            show_boxes(deck, progress["boxes"], tell)
+        else:
+            save_progress(Path(args.progress), run_session(deck, progress, ask, tell))
     except (ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
