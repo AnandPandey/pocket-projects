@@ -23,8 +23,8 @@ def iter_words(text: str) -> Iterable[str]:
     for i, char in enumerate(text):
         if char.isalpha() or (word and unicodedata.category(char).startswith("M")):
             word.append(char)
-        elif char == "'" and word and i + 1 < len(text) and text[i + 1].isalpha():
-            word.append(char)
+        elif char in ("'", "\u2019") and word and i + 1 < len(text) and text[i + 1].isalpha():
+            word.append("'")
         elif word:
             yield "".join(word)
             word.clear()
@@ -45,7 +45,7 @@ def read_ignore_file(path: str) -> set[str]:
     """Read the words to skip, one per line, in lower case."""
     # "utf-8-sig" is UTF-8 that also accepts the invisible mark some Windows editors put first.
     with open(path, encoding="utf-8-sig") as handle:
-        return {line.strip().lower() for line in handle if line.strip()}
+        return {line.strip().lower().replace("\u2019","'") for line in handle if line.strip()}
 
 
 def top(counts: Counter, number: int) -> list[tuple[str, int]]:

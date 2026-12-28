@@ -59,7 +59,7 @@ echo "हिंदी भाषा हिंदी" | python word_frequency.py
 भाषा   1
 ```
 
-Straight apostrophes can join letters inside a word (`don't`). Digits, underscores
+Straight apostrophes can join letters inside a word (`don't`), and curly apostrophes (`’`) inside words or in the `--ignore` file are treated as straight apostrophes. Digits, underscores
 and other punctuation separate words. The counter converts words to lower case.
 `top` sorts by count and breaks ties alphabetically.
 

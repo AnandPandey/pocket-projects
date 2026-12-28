@@ -13,7 +13,14 @@ class CountWordsTest(unittest.TestCase):
         counts = wf.count_words("The cat. THE hat! the End?")
         self.assertEqual(counts["the"], 3)
         self.assertEqual(counts["cat"], 1)
-
+        
+    def test_curly_apostrophes_match_straight_apostrophes(self) -> None:
+        self.assertEqual(wf.count_words("don\u2019t stop, don't stop"),
+                         {"don't": 2, "stop": 2})
+        
+    def test_curly_quotes_around_a_word_are_ignored(self) -> None:
+        self.assertEqual(wf.count_words("\u2018hello\u2019"), {"hello": 1}) 
+           
     def test_apostrophes_stay_inside_a_word(self) -> None:
         self.assertEqual(wf.count_words("don't stop, it's fine"),
                          {"don't": 1, "stop": 1, "it's": 1, "fine": 1})
@@ -158,7 +165,12 @@ class MainTest(unittest.TestCase):
             with self.subTest(encoding=encoding):
                 result = self.run_with_ignore_file("और\nÉTÉ\n".encode(encoding), text)
                 self.assertEqual(result, (0, "cat  1\nघर   1\n", ""))
-
+                
+    def test_ignore_file_normalizes_curly_apostrophes(self) -> None:
+        result = self.run_with_ignore_file("don\u2019t\n".encode("utf-8"),
+                                           "don't stop don\u2019t")
+        self.assertEqual(result, (0, "stop  1\n", ""))
+        
     def test_missing_ignore_file_is_an_error(self) -> None:
         code, out, err = self.run_main("--ignore", "no-such-file.txt", stdin="the cat")
         self.assertEqual((code, out), (2, ""))
