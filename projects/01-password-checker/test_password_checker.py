@@ -1,6 +1,6 @@
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 import password_checker
@@ -68,6 +68,18 @@ class MainTest(unittest.TestCase):
     def test_interactive_mode_uses_the_hidden_prompt(self) -> None:
         output = self.run_main("Tr1cky-Horse-Battery", interactive=True)
         self.assertIn("Score: 5/5 (very strong)", output)
+
+    def test_cancelled_prompt_prints_no_score(self) -> None:
+        for error in (KeyboardInterrupt, EOFError):
+            with self.subTest(error=error.__name__):
+                out, err = io.StringIO(), io.StringIO()
+                with mock.patch.object(password_checker.sys, "stdin") as stdin:
+                    stdin.isatty.return_value = True
+                    with mock.patch.object(password_checker.getpass, "getpass", side_effect=error):
+                        with redirect_stdout(out), redirect_stderr(err):
+                            self.assertEqual(password_checker.main(), 1)
+                self.assertEqual(out.getvalue(), "")
+                self.assertEqual(err.getvalue(), "Cancelled.\n")
 
 
 if __name__ == "__main__":

@@ -57,7 +57,11 @@ def check(password: str) -> tuple[int, list[str]]:
 
 def main() -> int:
     if sys.stdin.isatty():
-        password = getpass.getpass("Password to check: ")
+        try:
+            password = getpass.getpass("Password to check: ")
+        except (KeyboardInterrupt, EOFError):
+            print("Cancelled.", file=sys.stderr)
+            return 1
     else:
         password = sys.stdin.readline().rstrip("\r\n")
     score, tips = check(password)
