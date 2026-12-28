@@ -30,11 +30,13 @@ def is_valid(items: object) -> bool:
 
 def load(path: Path) -> list[dict]:
     """Read the saved items. A missing file is an empty list, a damaged one a ValueError."""
-    if not path.exists():
-        return []
     message = f"{path} is not a valid to-do list"
     try:
         items = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except OSError as error:
+        raise ValueError(f"cannot read {path}") from error
     except ValueError as error:  # invalid JSON, or bytes that are not UTF-8 text
         raise ValueError(message) from error
     if not is_valid(items):
@@ -43,7 +45,10 @@ def load(path: Path) -> list[dict]:
 
 
 def save(path: Path, items: list[dict]) -> None:
-    path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError as error:
+        raise ValueError(f"cannot save {path}") from error
 
 
 def add(items: list[dict], text: str) -> None:
@@ -104,11 +109,11 @@ def main(argv: list[str] | None = None) -> int:
             mark_done(items, args.number)
         elif args.command == "remove":
             remove(items, args.number)
+        if args.command != "list":
+            save(path, items)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-    if args.command != "list":
-        save(path, items)
     print(format_items(items, open_only=args.command == "list" and args.open_only))
     return 0
 

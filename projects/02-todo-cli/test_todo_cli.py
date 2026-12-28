@@ -103,6 +103,15 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual((code, out.strip()), (0, "Nothing to do."))
         self.assertFalse(self.file.exists())
 
+    def test_reading_a_directory_reports_an_error(self) -> None:
+        self.file.mkdir()
+        self.assertEqual(self.run_cli("list"), (2, "", f"error: cannot read {self.file}\n"))
+
+    def test_failed_save_does_not_print_the_unsaved_list(self) -> None:
+        self.file = self.file.parent / "missing" / "todo.json"
+        result = self.run_cli("add", "buy milk")
+        self.assertEqual(result, (2, "", f"error: cannot save {self.file}\n"))
+
     def check_damaged_file(self, content: bytes) -> None:
         """Every command must report the damaged file and leave it as it was."""
         for args in (["list"], ["add", "x"], ["done", "1"], ["remove", "1"]):
