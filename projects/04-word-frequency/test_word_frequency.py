@@ -31,6 +31,26 @@ class CountWordsTest(unittest.TestCase):
     def test_accented_letters_are_kept(self) -> None:
         self.assertEqual(wf.count_words("Café café NAÏVE"), {"café": 2, "naïve": 1})
 
+    def test_hindi(self) -> None:
+        self.assertEqual(wf.count_words("हिंदी भाषा हिंदी"), {"हिंदी": 2, "भाषा": 1})
+
+    def test_bengali(self) -> None:
+        self.assertEqual(wf.count_words("বাংলা ভাষা বাংলা"), {"বাংলা": 2, "ভাষা": 1})
+
+    def test_tamil(self) -> None:
+        self.assertEqual(wf.count_words("தமிழ் மொழி தமிழ்"), {"தமிழ்": 2, "மொழி": 1})
+
+    def test_english_and_hindi(self) -> None:
+        self.assertEqual(wf.count_words("Hello, दुनिया! HELLO दुनिया।"),
+                         {"hello": 2, "दुनिया": 2})
+
+    def test_ignore_word_with_vowel_sign(self) -> None:
+        self.assertEqual(wf.count_words("राम का घर", ignored={"का"}), {"राम": 1, "घर": 1})
+
+    def test_marks_need_a_letter_and_apostrophes_must_be_internal(self) -> None:
+        self.assertEqual(wf.count_words("\u0301 'Cafe\u0301' a''b x'\u0301y"),
+                         {"cafe\u0301": 1, "a": 1, "b": 1, "x": 1, "y": 1})
+
     def test_empty_text(self) -> None:
         self.assertEqual(wf.count_words(""), {})
 

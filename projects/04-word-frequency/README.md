@@ -4,7 +4,7 @@
 
 ## What you will learn
 
-- Regular expressions for splitting text into words
+- Using Unicode character categories to find words
 - `collections.Counter`
 - Reading a file or standard input with the same code
 
@@ -44,26 +44,24 @@ python word_frequency.py latin.txt --encoding latin-1
 
 `--encoding` applies only when reading a file (default: `utf-8`); standard input is not affected.
 
-Hindi words without a vowel sign (matra), such as `और`, can be ignored. Words with one, such as
-`का`, cannot be ignored yet: see the known limitation below.
-
 ## How it works
 
-`WORD` finds runs of letters, with apostrophes allowed inside a word (`don't`). Everything
-is lower-cased before counting. `top` sorts by count and breaks ties alphabetically, so the
-output is the same on every run.
+A word starts with a letter. A combining mark is a character that modifies a letter,
+such as a vowel sign in Hindi. The counter keeps these marks with the word, so you
+can also put words such as `का` in your ignore file.
 
-## Known limitation: Hindi and other Indic scripts
-
-The word pattern treats a vowel sign (matra) as punctuation, so a Hindi word is cut into
-single letters:
-
-```text
->>> WORD.findall("हिंदी भाषा")
-['ह', 'द', 'भ', 'ष']
+```bash
+echo "हिंदी भाषा हिंदी" | python word_frequency.py
 ```
 
-Fixing this is a good contribution. See the open issues.
+```text
+हिंदी  2
+भाषा   1
+```
+
+Straight apostrophes can join letters inside a word (`don't`). Digits, underscores
+and other punctuation separate words. The counter converts words to lower case.
+`top` sorts by count and breaks ties alphabetically.
 
 ## Test it
 

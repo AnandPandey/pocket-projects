@@ -11,13 +11,25 @@ Words are compared in lower case. With no file name the text is read from standa
 from __future__ import annotations
 
 import argparse
-import re
 import sys
+import unicodedata
 from collections import Counter
 from typing import Collection, Iterable
 
-# A word is a run of letters, optionally joined by apostrophes ("don't").
-WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+
+def iter_words(text: str) -> Iterable[str]:
+    """Keep combining marks such as vowel signs with the letters they modify."""
+    word = []
+    for i, char in enumerate(text):
+        if char.isalpha() or (word and unicodedata.category(char).startswith("M")):
+            word.append(char)
+        elif char == "'" and word and i + 1 < len(text) and text[i + 1].isalpha():
+            word.append(char)
+        elif word:
+            yield "".join(word)
+            word.clear()
+    if word:
+        yield "".join(word)
 
 
 def count_words(text: str, min_length: int = 1, ignored: Collection[str] = ()) -> Counter:
@@ -25,7 +37,7 @@ def count_words(text: str, min_length: int = 1, ignored: Collection[str] = ()) -
 
     Words shorter than `min_length` and the lower-case words in `ignored` are skipped.
     """
-    words = (word.lower() for word in WORD.findall(text))
+    words = (word.lower() for word in iter_words(text))
     return Counter(word for word in words if len(word) >= min_length and word not in ignored)
 
 
