@@ -125,6 +125,14 @@ class MainTest(unittest.TestCase):
         self.assertEqual((code, err), (0, ""))
         self.assertTrue(out.endswith("Steps: 10\n"))
 
+    def test_solves_utf8_bom_file(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "maze_bom.txt"
+            path.write_bytes(SAMPLE_MAZE.encode("utf-8-sig"))
+            code, out, err = self.run_main(str(path))
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(out.endswith("Steps: 10\n"))
+
     def test_no_route_exits_1(self) -> None:
         code, out, err = self.run_main(stdin="###\n#S#\n###\n#E#\n###")
         self.assertEqual((code, out.strip(), err), (1, "There is no way out.", ""))

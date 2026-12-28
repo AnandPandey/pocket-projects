@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.file:
         try:
-            with open(args.file, encoding="utf-8") as handle:
+            with open(args.file, encoding="utf-8-sig") as handle:
                 text = handle.read()
         except (OSError, UnicodeError) as error:
             detail = error.strerror if isinstance(error, OSError) else "not valid UTF-8 text"
