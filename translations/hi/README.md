@@ -7,12 +7,13 @@
 हर प्रोजेक्ट में एक README है, जो उसके विचार को समझाती है। साथ ही लगभग 100 लाइनों का एक प्रोग्राम, टेस्ट और दो अभ्यास दिए गए हैं। कोई एक प्रोजेक्ट चुनें, उसका कोड पढ़ें, उसमें बदलाव करके देखें, गलतियाँ सुधारें और उसे आगे बढ़ाएँ।
 
 | **#** | **प्रोजेक्ट** | **आप क्या सीखेंगे** |
-| ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 01 | [Password checker](https://github.com/AnandPandey/pocket-projects/blob/main/projects/01-password-checker) | `getpass`, छोटे pure functions, टेस्टिंग |
-| 02 | [To-do list](https://github.com/AnandPandey/pocket-projects/blob/main/projects/02-todo-cli) | `argparse` sub-commands, JSON फाइलें, exit codes |
-| 03 | [Expense splitter](https://github.com/AnandPandey/pocket-projects/blob/main/projects/03-expense-splitter) | `Decimal`, पूर्णांक में पैसों का हिसाब, Greedy Algorithm |
-| 04 | [Word frequency](https://github.com/AnandPandey/pocket-projects/blob/main/projects/04-word-frequency) | Regular Expressions, `Counter`, फाइलें और stdin |
-| 05 | [Flashcards](https://github.com/AnandPandey/pocket-projects/blob/main/projects/05-flashcards) | Leitner System, JSON state, input और output को नियंत्रित करना |
+| ----- | ------------- | ------------------- |
+| 01 | [Password checker](../../projects/01-password-checker/) | `getpass`, छोटे pure functions, टेस्टिंग |
+| 02 | [To-do list](../../projects/02-todo-cli/) | `argparse` sub-commands, JSON फाइलें, exit codes |
+| 03 | [Expense splitter](../../projects/03-expense-splitter/) | `Decimal`, पूर्णांक में पैसों का हिसाब, Greedy Algorithm |
+| 04 | [Word frequency](../../projects/04-word-frequency/) | Unicode character categories (यूनिकोड वर्ण श्रेणियाँ), `Counter`, फाइलें और stdin |
+| 05 | [Flashcards](../../projects/05-flashcards/) | Leitner System, JSON state, input और output को नियंत्रित करना |
+| 07 | [Maze solver](../../projects/07-maze-solver/) | Breadth-first search (`deque`), 2D grids, shortest paths |
 
 ## एक प्रोजेक्ट आज़माएँ
 
@@ -28,10 +29,10 @@ python -m unittest
 यह प्रोजेक्ट [Winter of Code Social 2026](https://woc.codesocial.tech/) में भाग ले रहा है। शुरुआती योगदानकर्ताओं का स्वागत है। योगदान देने के कुछ अच्छे तरीके:
 
 - **किसी प्रोजेक्ट की समस्या ठीक करें या उसमें सुधार करें।** `good first issue` लेबल वाले issues देखें।
-- **एक नया प्रोजेक्ट जोड़ें।** [CONTRIBUTING.md](https://github.com/AnandPandey/pocket-projects/blob/main/CONTRIBUTING.md#add-a-new-project) देखें।
-- **डॉक्यूमेंटेशन का अपनी भाषा में अनुवाद करें।** इसके लिए [docs/TRANSLATING.md](https://github.com/AnandPandey/pocket-projects/blob/main/docs/TRANSLATING.md) और `translation` लेबल वाले issues देखें।
+- **एक नया प्रोजेक्ट जोड़ें।** [CONTRIBUTING.md](../../CONTRIBUTING.md#add-a-new-project) देखें।
+- **डॉक्यूमेंटेशन का अपनी भाषा में अनुवाद करें।** इसके लिए [docs/TRANSLATING.md](../../docs/TRANSLATING.md) और `translation` लेबल वाले issues देखें।
 
-शुरू करने से पहले [CONTRIBUTING.md](https://github.com/AnandPandey/pocket-projects/blob/main/CONTRIBUTING.md) ज़रूर पढ़ें। संक्षेप में: किसी issue पर comment करें, उसके आपको assign होने का इंतज़ार करें और Pull Request खोलने से पहले `python scripts/check.py` चलाएँ।
+शुरू करने से पहले [CONTRIBUTING.md](../../CONTRIBUTING.md) ज़रूर पढ़ें। संक्षेप में: किसी issue पर comment करें, उसके आपको assign होने का इंतज़ार करें और Pull Request खोलने से पहले `python scripts/check.py` चलाएँ।
 
 ## सब कुछ जाँचें
 
@@ -43,4 +44,5 @@ python scripts/check.py
 
 ## लाइसेंस
 
-MIT. अधिक जानकारी के लिए [LICENSE](https://github.com/AnandPandey/pocket-projects/blob/main/LICENSE) देखें।
+MIT. अधिक जानकारी के लिए [LICENSE](../../LICENSE) देखें।
+
