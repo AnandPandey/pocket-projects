@@ -39,8 +39,8 @@ Ravi pays Asha 200.16
 
 ## How it works
 
-1. `to_cents` turns every amount into a whole number of cents and rejects anything that is
-   not a non-negative amount with at most two decimals.
+1. `to_cents` accepts amounts from `0` to `1000000000000` (one trillion) inclusive, with
+   at most two decimal places. It converts each amount to whole cents.
 2. `settle` finds each person's balance (paid minus their share). When the total does not
    divide evenly, the first people in alphabetical order carry the extra cents, so the
    shares always add up to exactly the total.

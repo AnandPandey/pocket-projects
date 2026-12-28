@@ -11,17 +11,22 @@ from __future__ import annotations
 import sys
 from decimal import Decimal, InvalidOperation
 
+MAX_AMOUNT = 1_000_000_000_000
+
 
 def to_cents(amount: str) -> int:
-    """Turn '12.5' into 1250. Rejects text, negative numbers and sub-cent amounts."""
+    """Turn an amount from 0 through MAX_AMOUNT into whole cents, e.g. '12.5' into 1250."""
     try:
         value = Decimal(amount)
     except InvalidOperation:
         raise ValueError(f"{amount!r} is not an amount") from None
-    cents = value * 100
-    if not value.is_finite() or value < 0 or cents != cents.to_integral_value():
+    if not value.is_finite():
+        raise ValueError(f"{amount!r} must be finite")
+    if value > MAX_AMOUNT:
+        raise ValueError(f"{amount!r} exceeds the limit of {MAX_AMOUNT}")
+    if value < 0 or value != value.quantize(Decimal("0.01")):
         raise ValueError(f"{amount!r} must be 0 or more, with at most 2 decimals")
-    return int(cents)
+    return int(value * 100)
 
 
 def shares(paid: dict[str, int]) -> dict[str, int]:

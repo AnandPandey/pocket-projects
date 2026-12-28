@@ -11,9 +11,10 @@ class ToCentsTest(unittest.TestCase):
         self.assertEqual(es.to_cents("0"), 0)
         self.assertEqual(es.to_cents("0.07"), 7)
         self.assertEqual(es.to_cents("100"), 10000)
+        self.assertEqual(es.to_cents("1000000000000"), 100_000_000_000_000)
 
     def test_invalid_amounts(self) -> None:
-        for text in ("abc", "", "-5", "1.234", "nan", "inf"):
+        for text in ("abc", "", "-5", "1.234", "nan", "inf", "-1e999999", "1e-9999999"):
             with self.subTest(text=text):
                 with self.assertRaises(ValueError):
                     es.to_cents(text)
@@ -100,6 +101,24 @@ class MainTest(unittest.TestCase):
         code, out, err = self.run_main("Asha:x")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("is not an amount", err)
+
+    def test_limit_applies_to_each_amount(self) -> None:
+        code, out, err = self.run_main("Asha:1000000000000", "Ravi:999999999999.98")
+        self.assertEqual((code, out, err), (0, "Ravi pays Asha 0.01\n", ""))
+
+    def test_amount_above_limit_exits_2(self) -> None:
+        for amount in ("1000000000000.01", "999999999999999999999999999.99", "1e5000", "1e999999"):
+            with self.subTest(amount=amount):
+                code, out, err = self.run_main(f"Asha:{amount}", "Ravi:1")
+                self.assertEqual((code, out), (2, ""))
+                self.assertEqual(err, f"error: {amount!r} exceeds the limit of 1000000000000\n")
+
+    def test_non_finite_amount_exits_2(self) -> None:
+        for amount in ("sNaN", "NaN", "Infinity"):
+            with self.subTest(amount=amount):
+                code, out, err = self.run_main(f"Asha:{amount}", "Ravi:1")
+                self.assertEqual((code, out), (2, ""))
+                self.assertEqual(err, f"error: {amount!r} must be finite\n")
 
     def test_summary_prints_aligned_shares_and_total_for_uneven_split(self) -> None:
         code, out, _ = self.run_main("--summary", "Asha:1200.50", "Ravi:300", "Mira:0")
