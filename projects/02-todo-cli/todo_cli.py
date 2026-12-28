@@ -1,6 +1,7 @@
 """A to-do list in the terminal, saved to a JSON file.
 
     python todo_cli.py add "buy milk"
+    python todo_cli.py edit 1 "buy bread"
     python todo_cli.py list
     python todo_cli.py done 1
     python todo_cli.py remove 1
@@ -46,11 +47,15 @@ def save(path: Path, items: list[dict]) -> None:
     path.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def add(items: list[dict], text: str) -> None:
+def clean_text(text: str) -> str:
     text = text.strip()
     if not text:
         raise ValueError("a to-do item cannot be empty")
-    items.append({"text": text, "done": False})
+    return text
+
+
+def add(items: list[dict], text: str) -> None:
+    items.append({"text": clean_text(text), "done": False})
 
 
 def find(items: list[dict], number: int) -> dict:
@@ -58,6 +63,11 @@ def find(items: list[dict], number: int) -> dict:
     if not 1 <= number <= len(items):
         raise ValueError(f"there is no item {number} (the list has {len(items)})")
     return items[number - 1]
+
+
+def edit(items: list[dict], number: int, text: str) -> None:
+    item = find(items, number)
+    item["text"] = clean_text(text)
 
 
 def mark_done(items: list[dict], number: int) -> None:
@@ -72,7 +82,7 @@ def remove(items: list[dict], number: int) -> None:
 def format_items(items: list[dict], *, open_only: bool = False) -> str:
     if not items:
         return "Nothing to do."
-    # Number the full list first so done and remove still target the displayed items.
+    # Number the full list first so edit, done and remove still target the displayed items.
     lines = [
         f"{number}. [{'x' if item['done'] else ' '}] {item['text']}"
         for number, item in enumerate(items, 1)
@@ -88,6 +98,9 @@ def build_parser() -> argparse.ArgumentParser:
     listing = commands.add_parser("list", help="show items")
     listing.add_argument("--open", dest="open_only", action="store_true", help="hide done items")
     commands.add_parser("add", help="add an item").add_argument("text")
+    editing = commands.add_parser("edit", help="change the text of an item")
+    editing.add_argument("number", type=int)
+    editing.add_argument("text")
     commands.add_parser("done", help="mark an item as done").add_argument("number", type=int)
     commands.add_parser("remove", help="delete an item").add_argument("number", type=int)
     return parser
@@ -100,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         items = load(path)
         if args.command == "add":
             add(items, args.text)
+        elif args.command == "edit":
+            edit(items, args.number, args.text)
         elif args.command == "done":
             mark_done(items, args.number)
         elif args.command == "remove":

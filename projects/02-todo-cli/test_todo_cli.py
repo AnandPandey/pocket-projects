@@ -63,6 +63,40 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "1. [x] buy milk\n2. [ ] call Asha")
 
+    def test_edit_trims_text_and_keeps_each_items_status(self) -> None:
+        self.run_cli("add", "buy milk")
+        self.run_cli("add", "call Asha")
+        self.run_cli("done", "1")
+        self.assertEqual(
+            self.run_cli("edit", "2", "  call Ravi  "),
+            (0, "1. [x] buy milk\n2. [ ] call Ravi\n", ""),
+        )
+        expected = "1. [x] दूध लाना\n2. [ ] call Ravi\n"
+        self.assertEqual(self.run_cli("edit", "1", "दूध लाना"), (0, expected, ""))
+        self.assertEqual(self.run_cli("list"), (0, expected, ""))
+
+    def test_edit_rejects_invalid_numbers_and_blank_text_without_saving(self) -> None:
+        self.run_cli("add", "only item")
+        before = self.file.read_bytes()
+        for number, text, message in (
+            ("0", "new", "there is no item 0"),
+            ("-1", "new", "there is no item -1"),
+            ("2", "new", "there is no item 2"),
+            ("1", "", "a to-do item cannot be empty"),
+            ("1", "  \t ", "a to-do item cannot be empty"),
+        ):
+            with self.subTest(number=number, text=text):
+                code, out, err = self.run_cli("edit", number, text)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn(message, err)
+                self.assertEqual(self.file.read_bytes(), before)
+
+    def test_edit_does_not_create_a_missing_file(self) -> None:
+        code, _, err = self.run_cli("edit", "1", "new")
+        self.assertEqual(code, 2)
+        self.assertIn("there is no item 1", err)
+        self.assertFalse(self.file.exists())
+
     def test_list_open_keeps_original_numbers_without_changing_the_list(self) -> None:
         for text in ("buy milk", "call Asha", "pay rent", "send report"):
             self.run_cli("add", text)
@@ -105,7 +139,8 @@ class CommandLineTest(unittest.TestCase):
 
     def check_damaged_file(self, content: bytes) -> None:
         """Every command must report the damaged file and leave it as it was."""
-        for args in (["list"], ["add", "x"], ["done", "1"], ["remove", "1"]):
+        commands = (["list"], ["add", "x"], ["edit", "1", "x"], ["done", "1"], ["remove", "1"])
+        for args in commands:
             with self.subTest(content=content, args=args):
                 self.file.write_bytes(content)
                 code, out, err = self.run_cli(*args)
