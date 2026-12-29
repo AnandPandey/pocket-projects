@@ -1,5 +1,9 @@
 # Pocket Projects
 
+[![CI](https://github.com/AnandPandey/pocket-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/AnandPandey/pocket-projects/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 Small, complete Python programs that you can read in one sitting, run in one command and
 change in one afternoon. No installs, no frameworks: just Python 3.10+ and its standard
 library.
