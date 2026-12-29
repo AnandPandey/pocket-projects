@@ -72,3 +72,5 @@ python -m unittest
 ## Exercises
 
 1. Print a simple bar of `#` characters next to each count.
+2. Add a `--min-count N` flag so only words with at least `N` occurrences are printed.
+

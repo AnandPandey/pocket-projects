@@ -47,3 +47,5 @@ python -m unittest
 ## Exercises
 
 1. Load the common-password list from a text file instead of the set in the code.
+2. Add a `--quiet` flag that prints only the score line without the tips.
+
