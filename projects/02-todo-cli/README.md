@@ -56,3 +56,5 @@ python -m unittest
 ## Exercises
 
 1. Add an `edit NUMBER "new text"` command.
+2. Add a `clear-done` command that removes all completed items and saves the file.
+
