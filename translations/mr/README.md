@@ -1,3 +1,5 @@
+Translation of [the English version](../../README.md). (written in Marathi).
+
 <div align="center">
 
 # पॉकेट प्रोजेक्ट्स
@@ -20,12 +22,12 @@
 
 | क्र. | प्रकल्प | तुम्ही कशाचा सराव कराल |
 | :---: | :--- | :--- |
-| 01 | [पासवर्ड तपासक](https://github.com/AnandPandey/pocket-projects/blob/main/projects/01-password-checker) | `getpass`, छोटी शुद्ध फलने (pure functions), चाचणी लेखन |
-| 02 | [कामांची यादी](https://github.com/AnandPandey/pocket-projects/blob/main/projects/02-todo-cli) | `argparse` उप-आज्ञा, JSON फाइल्स, निर्गमन संकेत (exit codes) |
-| 03 | [खर्च विभाजक](https://github.com/AnandPandey/pocket-projects/blob/main/projects/03-expense-splitter) | `Decimal`, पूर्णांकांत पैशांचा हिशोब, लोभी पद्धत (greedy algorithm) |
-| 04 | [शब्द वारंवारता](https://github.com/AnandPandey/pocket-projects/blob/main/projects/04-word-frequency) | Unicode अक्षर वर्गवारी, `Counter`, फाइल्स आणि stdin |
-| 05 | [अभ्यास कार्डे](https://github.com/AnandPandey/pocket-projects/blob/main/projects/05-flashcards) | लाइटनर पद्धत, JSON मध्ये स्थिती जतन, बाहेरून पुरवलेले आदान आणि प्रदान |
-| 07 | [चक्रव्यूह सोडवक](https://github.com/AnandPandey/pocket-projects/blob/main/projects/07-maze-solver) | रुंदी-प्रथम शोध (`deque`), द्विमितीय जाळ्या, सर्वात लहान मार्ग |
+| 01 | [पासवर्ड तपासक](../../projects/01-password-checker/) | `getpass`, छोटी शुद्ध फलने (pure functions), चाचणी लेखन |
+| 02 | [कामांची यादी](../../projects/02-todo-cli/) | `argparse` उप-आज्ञा, JSON फाइल्स, निर्गमन संकेत (exit codes) |
+| 03 | [खर्च विभाजक](../../projects/03-expense-splitter/) | `Decimal`, पूर्णांकांत पैशांचा हिशोब, लोभी पद्धत (greedy algorithm) |
+| 04 | [शब्द वारंवारता](../../projects/04-word-frequency/) | Unicode अक्षर वर्गवारी, `Counter`, फाइल्स आणि stdin |
+| 05 | [अभ्यास कार्डे](../../projects/05-flashcards/) | लाइटनर पद्धत, JSON मध्ये स्थिती जतन, बाहेरून पुरवलेले आदान आणि प्रदान |
+| 07 | [चक्रव्यूह सोडवक](../../projects/07-maze-solver/) | रुंदी-प्रथम शोध (`deque`), द्विमितीय जाळ्या, सर्वात लहान मार्ग |
 
 ## 🚀 एक प्रकल्प करून पाहा
 
@@ -41,10 +43,10 @@ python -m unittest
 हा उपक्रम [Winter of Code Social 2026](https://woc.codesocial.tech) मध्ये सहभागी आहे. नवशिक्यांचे स्वागत आहे. मदत करण्याचे काही चांगले मार्ग:
 
 - **एखादा प्रकल्प दुरुस्त करा किंवा सुधारा.** `good first issue` असे लेबल लावलेल्या समस्या (issues) शोधा.
-- **नवीन प्रकल्प जोडा.** [CONTRIBUTING.md](https://github.com/AnandPandey/pocket-projects/blob/main/CONTRIBUTING.md#add-a-new-project) पाहा.
-- **दस्तऐवजांचे तुमच्या भाषेत भाषांतर करा.** [docs/TRANSLATING.md](https://github.com/AnandPandey/pocket-projects/blob/main/docs/TRANSLATING.md) आणि `translation` असे लेबल लावलेल्या समस्या पाहा.
+- **नवीन प्रकल्प जोडा.** [CONTRIBUTING.md](../../CONTRIBUTING.md#add-a-new-project) पाहा.
+- **दस्तऐवजांचे तुमच्या भाषेत भाषांतर करा.** [docs/TRANSLATING.md](../../docs/TRANSLATING.md) आणि `translation` असे लेबल लावलेल्या समस्या पाहा.
 
-सुरुवात करण्यापूर्वी [CONTRIBUTING.md](https://github.com/AnandPandey/pocket-projects/blob/main/CONTRIBUTING.md) वाचा. थोडक्यात: एखाद्या समस्येवर टिप्पणी करा, ती तुमच्याकडे सोपवली जाईपर्यंत थांबा आणि पुल रिक्वेस्ट उघडण्यापूर्वी `python scripts/check.py` चालवा.
+सुरुवात करण्यापूर्वी [CONTRIBUTING.md](../../CONTRIBUTING.md) वाचा. थोडक्यात: एखाद्या समस्येवर टिप्पणी करा, ती तुमच्याकडे सोपवली जाईपर्यंत थांबा आणि पुल रिक्वेस्ट उघडण्यापूर्वी `python scripts/check.py` चालवा.
 
 ## ✅ सर्व काही तपासा
 
@@ -56,4 +58,4 @@ python scripts/check.py
 
 ## 📄 परवाना
 
-MIT. [LICENSE](https://github.com/AnandPandey/pocket-projects/blob/main/LICENSE) पाहा.
+MIT. [LICENSE](../../LICENSE) पाहा.
