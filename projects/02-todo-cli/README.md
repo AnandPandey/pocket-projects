@@ -64,3 +64,7 @@ number prints an error and exits with code 2 without changing the file.
 ```bash
 python -m unittest
 ```
+
+## Exercises
+
+1. Add a `reopen NUMBER` command that marks a completed item as open again.
