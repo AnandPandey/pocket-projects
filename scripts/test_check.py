@@ -138,5 +138,35 @@ class CheckLinksTests(unittest.TestCase):
             self.assertIn("link to 'other.md' does not exist", problems[0])
 
 
+    def test_inline_code_multiple_spans(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(
+                tmp, "page.md", "`[a](missing1.md)` and `[b](missing2.md)`\n"
+            )
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_docs_example_inline_code_no_false_positive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(tmp, "page.md", "Use `../../README.md` as reference.\n")
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_genuine_link_with_query_and_fragment_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _write_md(tmp, "guide.md", "guide\n")
+            page = _write_md(
+                tmp, "page.md", "[guide](guide.md?plain=1#use)\n"
+            )
+            self.assertEqual(check_links_in_file(page), [])
+
+    def test_genuine_link_with_query_and_fragment_fails_reports_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write_md(
+                tmp, "page.md", "[guide](missing.md?plain=1#use)\n"
+            )
+            problems = check_links_in_file(page)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("link to 'missing.md?plain=1#use' does not exist", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()
