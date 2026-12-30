@@ -7,6 +7,7 @@
    example data file listed in ALLOWED_EXTRA_FILES), and its tests pass.
 2. Every Python line is 100 characters or less.
 3. Every translated file mirrors an English file, in a folder named with a language code.
+4. Every relative Markdown link points to an existing file or directory.
 """
 
 from __future__ import annotations
@@ -29,6 +30,9 @@ ALLOWED_EXTRA_FILES = {"05-flashcards": {"deck.example.json"}}
 RUNTIME_FILES = {"todo.json", "deck.json", "progress.json"}
 # Files macOS and Windows leave behind (also in .gitignore), not source.
 OS_FILES = {".DS_Store", "Thumbs.db"}
+MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+IGNORED_LINKS = ("http://", "https://", "mailto:", "#")
 
 
 def project_folders() -> list[Path]:
@@ -103,11 +107,144 @@ def check_translations() -> list[str]:
     return problems
 
 
+def markdown_files() -> list[Path]:
+    return sorted(
+        path for path in ROOT.rglob("*.md")
+        if not SKIP_DIRS.intersection(path.relative_to(ROOT).parts)
+    )
+
+
+def strip_inline_code(line: str) -> str:
+    chars = list(line)
+    i = 0
+    n = len(line)
+
+    while i < n:
+        if line[i] == "`":
+            start = i
+            j = i
+
+            while j < n and line[j] == "`":
+                j += 1
+
+            delim_len = j - i
+            k = j
+            closed = False
+
+            while k < n:
+                if line[k] == "`":
+                    m = k
+
+                    while m < n and line[m] == "`":
+                        m += 1
+
+                    if m - k == delim_len:
+                        closed = True
+                        break
+
+                    k = m
+                else:
+                    k += 1
+
+            if closed:
+                for idx in range(start, m):
+                    chars[idx] = " "
+
+                i = m
+            else:
+                i = j
+        else:
+            i += 1
+
+    return "".join(chars)
+
+
+def check_links_in_file(path: Path) -> list[str]:
+    problems: list[str] = []
+
+    try:
+        relative = path.relative_to(ROOT).as_posix()
+    except ValueError:
+        relative = path.as_posix()
+
+    fence = None
+
+    for number, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), 1
+    ):
+        fence_match = FENCE.match(line)
+
+        if fence is None and fence_match:
+            marker = fence_match.group(1)
+            fence = (marker[0], len(marker))
+            continue
+
+        if fence is not None:
+            if (
+                fence_match
+                and fence_match.group(1)[0] == fence[0]
+                and len(fence_match.group(1)) >= fence[1]
+                and not fence_match.group(2).strip()
+            ):
+                fence = None
+
+            continue
+
+        for match in MARKDOWN_LINK.finditer(strip_inline_code(line)):
+            original_target = match.group(1)
+
+            if original_target.startswith(IGNORED_LINKS):
+                continue
+
+            target = re.split(r"[?#]", original_target, maxsplit=1)[0]
+
+            if not target:
+                continue
+
+            destination = (path.parent / target).resolve()
+
+            if not destination.exists():
+                problems.append(
+                    f"{relative}:{number}: link to "
+                    f"'{original_target}' does not exist"
+                )
+
+    return problems
+
+
+def check_links() -> list[str]:
+    problems: list[str] = []
+
+    for path in markdown_files():
+        problems.extend(check_links_in_file(path))
+
+    return problems
+
+
+def run_unit_tests() -> list[str]:
+    problems: list[str] = []
+
+    result = subprocess.run(
+        [sys.executable, "-m", "unittest", "scripts.test_check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+    if result.returncode != 0:
+        problems.append("unit tests failed\n" + result.stdout + result.stderr)
+
+    return problems
+
+
 def main() -> int:
     checks = [
         ("projects", check_projects),
         ("line length", check_line_length),
         ("translations", check_translations),
+        ("links", check_links),
+        ("unit tests", run_unit_tests),
     ]
     failed = False
     for title, check in checks:
