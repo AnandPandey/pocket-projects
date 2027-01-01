@@ -37,7 +37,7 @@ def shares(paid: dict[str, int]) -> dict[str, int]:
     """
     if not paid:
         raise ValueError("at least one person is needed")
-    names = sorted(paid)
+    names = sorted(paid, key=str.casefold)
     base, extra = divmod(sum(paid.values()), len(names))
     return {name: base + (1 if index < extra else 0) for index, name in enumerate(names)}
 
@@ -72,13 +72,16 @@ def settle(paid: dict[str, int]) -> list[tuple[str, str, int]]:
 
 def parse(arguments: list[str]) -> dict[str, int]:
     paid: dict[str, int] = {}
+    seen: set[str] = set()
     for argument in arguments:
         name, separator, amount = argument.rpartition(":")
         if not separator or not name.strip():
             raise ValueError(f"{argument!r} should look like NAME:AMOUNT")
         name = name.strip()
-        if name in paid:
+        key = name.casefold()
+        if key in seen:
             raise ValueError(f"{name!r} is listed twice")
+        seen.add(key)
         paid[name] = to_cents(amount)
     return paid
 
