@@ -81,7 +81,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(es.parse(["a:b:5"]), {"a:b": 500})
 
     def test_bad_arguments(self) -> None:
-        for arguments in (["Asha"], [":5"], ["Asha:5", "Asha:6"], ["Asha:100", "asha:50"], ["Asha:x"]):
+        for arguments in (
+            ["Asha"],
+            [":5"],
+            ["Asha:5", "Asha:6"],
+            ["Asha:100", "asha:50"],
+            ["Asha:x"],
+        ):
             with self.subTest(arguments=arguments):
                 with self.assertRaises(ValueError):
                     es.parse(arguments)
