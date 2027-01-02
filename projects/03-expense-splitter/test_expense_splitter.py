@@ -65,6 +65,12 @@ class SettleTest(unittest.TestCase):
     def test_shares_no_people_is_an_error(self) -> None:
         with self.assertRaises(ValueError):
             es.shares({})
+    
+    def test_shares_sort_case_insensitively(self) -> None:
+        self.assertEqual(
+            list(es.shares({"Zoya": 0, "bob": 0, "Asha": 100}).items()),
+            [("Asha", 34), ("bob", 33), ("Zoya", 33)],
+        )
 
 
 class ParseTest(unittest.TestCase):
@@ -75,7 +81,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(es.parse(["a:b:5"]), {"a:b": 500})
 
     def test_bad_arguments(self) -> None:
-        for arguments in (["Asha"], [":5"], ["Asha:5", "Asha:6"], ["Asha:x"]):
+        for arguments in (
+            ["Asha"],
+            [":5"],
+            ["Asha:5", "Asha:6"],
+            ["Asha:100", "asha:50"],
+            ["Asha:x"],
+        ):
             with self.subTest(arguments=arguments):
                 with self.assertRaises(ValueError):
                     es.parse(arguments)
