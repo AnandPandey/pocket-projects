@@ -4,6 +4,7 @@
     python todo_cli.py edit 1 "buy bread"
     python todo_cli.py list
     python todo_cli.py done 1
+    python todo_cli.py reopen 1
     python todo_cli.py remove 1
 
 The list lives in todo.json in the current folder. Use --file to pick another one.
@@ -79,6 +80,10 @@ def mark_done(items: list[dict], number: int) -> None:
     find(items, number)["done"] = True
 
 
+def reopen(items: list[dict], number: int) -> None:
+    find(items, number)["done"] = False
+
+
 def remove(items: list[dict], number: int) -> None:
     find(items, number)
     del items[number - 1]
@@ -87,7 +92,7 @@ def remove(items: list[dict], number: int) -> None:
 def format_items(items: list[dict], *, open_only: bool = False) -> str:
     if not items:
         return "Nothing to do."
-    # Number the full list first so edit, done and remove still target the displayed items.
+    # Number the full list first so edit, done, reopen and remove still target the displayed items.
     lines = [
         f"{number}. [{'x' if item['done'] else ' '}] {item['text']}"
         for number, item in enumerate(items, 1)
@@ -107,6 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     editing.add_argument("number", type=int)
     editing.add_argument("text")
     commands.add_parser("done", help="mark an item as done").add_argument("number", type=int)
+    commands.add_parser("reopen", help="mark a done item as pending").add_argument("number", type=int)
     commands.add_parser("remove", help="delete an item").add_argument("number", type=int)
     return parser
 
@@ -122,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
             edit(items, args.number, args.text)
         elif args.command == "done":
             mark_done(items, args.number)
+        elif args.command == "reopen":
+            reopen(items, args.number)
         elif args.command == "remove":
             remove(items, args.number)
         if args.command != "list":
