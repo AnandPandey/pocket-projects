@@ -21,6 +21,7 @@ Found this useful? A ⭐ on the repository helps other beginners find it. Starri
 | 04 | [Word frequency](projects/04-word-frequency/) | Unicode character categories, `Counter`, files and stdin |
 | 05 | [Flashcards](projects/05-flashcards/) | the Leitner system, JSON state, injected input and output |
 | 07 | [Maze solver](projects/07-maze-solver/) | breadth-first search (`deque`), 2D grids, shortest paths |
+| 08   | [Duplicate file finder](projects/08-duplicate-file-finder/)                                        | recursive directory walks, grouping by size, chunked SHA-256 hashing                                                         |
 
 ## Try one
 
