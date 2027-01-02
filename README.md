@@ -20,6 +20,7 @@ Found this useful? A ⭐ on the repository helps other beginners find it. Starri
 | 03 | [Expense splitter](projects/03-expense-splitter/) | `Decimal`, integer money, a greedy algorithm |
 | 04 | [Word frequency](projects/04-word-frequency/) | Unicode character categories, `Counter`, files and stdin |
 | 05 | [Flashcards](projects/05-flashcards/) | the Leitner system, JSON state, injected input and output |
+| 06 | [Unit converter](projects/06-unit-converter/) | base-unit factor tables, affine conversions, input validation |
 | 07 | [Maze solver](projects/07-maze-solver/) | breadth-first search (`deque`), 2D grids, shortest paths |
 
 ## Try one
