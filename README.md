@@ -11,6 +11,8 @@ library.
 Each project has a README that explains the idea, a program of about 100 lines, tests, and
 two exercises. Pick one, read the code, break it, fix it, extend it.
 
+Found this useful? A ⭐ on the repository helps other beginners find it. Starring is optional.
+
 | # | Project | You will practise |
 |---|---------|-------------------|
 | 01 | [Password checker](projects/01-password-checker/) | `getpass`, small pure functions, testing |
