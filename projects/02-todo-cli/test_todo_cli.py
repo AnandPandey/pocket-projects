@@ -20,12 +20,14 @@ class ItemsTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     todo_cli.add([], text)
 
-    def test_mark_done_and_remove_use_one_based_numbers(self) -> None:
+    def test_mark_done_reopen_and_remove_use_one_based_numbers(self) -> None:
         items = [{"text": "a", "done": False}, {"text": "b", "done": False}]
         todo_cli.mark_done(items, 2)
         self.assertEqual([item["done"] for item in items], [False, True])
+        todo_cli.reopen(items, 2)
+        self.assertEqual([item["done"] for item in items], [False, False])
         todo_cli.remove(items, 1)
-        self.assertEqual(items, [{"text": "b", "done": True}])
+        self.assertEqual(items, [{"text": "b", "done": False}])
 
     def test_numbers_outside_the_list_are_rejected(self) -> None:
         items = [{"text": "a", "done": False}]
@@ -33,6 +35,8 @@ class ItemsTest(unittest.TestCase):
             with self.subTest(number=number):
                 with self.assertRaises(ValueError):
                     todo_cli.mark_done(items, number)
+                with self.assertRaises(ValueError):
+                    todo_cli.reopen(items, number)
                 with self.assertRaises(ValueError):
                     todo_cli.remove(items, number)
         self.assertEqual(len(items), 1)
@@ -62,6 +66,42 @@ class CommandLineTest(unittest.TestCase):
         code, out, _ = self.run_cli("list")
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "1. [x] buy milk\n2. [ ] call Asha")
+
+    def test_reopen_marks_a_completed_item_as_pending(self) -> None:
+        self.run_cli("add", "buy milk")
+        self.run_cli("add", "call Asha")
+        self.run_cli("done", "1")
+        self.run_cli("done", "2")
+        self.assertEqual(
+            self.run_cli("reopen", "1"),
+            (0, "1. [ ] buy milk\n2. [x] call Asha\n", ""),
+        )
+        self.assertEqual(self.run_cli("list"), (0, "1. [ ] buy milk\n2. [x] call Asha\n", ""))
+
+    def test_reopen_on_a_pending_item_leaves_it_pending(self) -> None:
+        self.run_cli("add", "buy milk")
+        self.assertEqual(self.run_cli("reopen", "1"), (0, "1. [ ] buy milk\n", ""))
+
+    def test_reopen_rejects_invalid_numbers_without_saving(self) -> None:
+        self.run_cli("add", "only item")
+        self.run_cli("done", "1")
+        before = self.file.read_bytes()
+        for number, message in (
+            ("0", "there is no item 0"),
+            ("-1", "there is no item -1"),
+            ("2", "there is no item 2"),
+        ):
+            with self.subTest(number=number):
+                code, out, err = self.run_cli("reopen", number)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn(message, err)
+                self.assertEqual(self.file.read_bytes(), before)
+
+    def test_reopen_does_not_create_a_missing_file(self) -> None:
+        code, _, err = self.run_cli("reopen", "1")
+        self.assertEqual(code, 2)
+        self.assertIn("there is no item 1", err)
+        self.assertFalse(self.file.exists())
 
     def test_edit_trims_text_and_keeps_each_items_status(self) -> None:
         self.run_cli("add", "buy milk")
@@ -148,7 +188,14 @@ class CommandLineTest(unittest.TestCase):
 
     def check_damaged_file(self, content: bytes) -> None:
         """Every command must report the damaged file and leave it as it was."""
-        commands = (["list"], ["add", "x"], ["edit", "1", "x"], ["done", "1"], ["remove", "1"])
+        commands = (
+            ["list"],
+            ["add", "x"],
+            ["edit", "1", "x"],
+            ["done", "1"],
+            ["reopen", "1"],
+            ["remove", "1"],
+        )
         for args in commands:
             with self.subTest(content=content, args=args):
                 self.file.write_bytes(content)
